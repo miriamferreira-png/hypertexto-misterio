@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossiê Enigma: Uma Experiência Hipertextual</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #e0e0e0;
+            --accent-red: #8b0000;
+            --accent-gold: #c5a059;
+            --font-main: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--accent-red);
+            padding-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        /* Container da "Rede" (Grid) */
+        .investigation-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+        }
+
+        /* Cartões de Evidência (Nós do Hipertexto) */
+        .evidence-card {
+            background-color: var(--card-bg);
+            border: 1px solid #444;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+            transition: transform 0.3s, border-color 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .evidence-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-red);
+        }
+
+        .evidence-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--accent-gold);
+        }
+
+        .card-type {
+            font-size: 0.7em;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        /* Área de Detalhes (Modal/Overlay) */
+        .evidence-detail {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .detail-content {
+            background: #222;
+            border: 1px solid var(--accent-gold);
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--accent-red);
+        }
+
+        .hyperlink {
+            color: var(--accent-gold);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .hyperlink:hover {
+            color: #fff;
+            background-color: var(--accent-red);
+        }
+
+        .media-container {
+            width: 100%;
+            margin: 20px 0;
+            border: 1px solid #444;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .media-container img {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .media-container iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+        }
+
+        .connection-line {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #333;
+        }
+
+        /* Estilização específica para gêneros */
+        .type-conto { border-top-color: #ff5252; }
+        .type-arte { border-top-color: #448aff; }
+        .type-musica { border-top-color: #69f0ae; }
+        .type-poesia { border-top-color: #e040fb; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>O Mistério da Criação</h1>
+        <p class="subtitle">Uma estrutura hipertextual mista baseada em conexões ocultas.</p>
+        <p style="font-size: 0.8em; margin-top: 10px;">Clique nos cartões para investigar as evidências.</p>
+    </header>
+
+    <div class="investigation-board">
+        
+        <!-- NÓ 1: CONTO -->
+        <div class="evidence-card" onclick="openEvidence('conto')">
+            <span class="card-type type-conto">Gênero: Conto</span>
+            <div class="card-title">Continuidade dos Parques</div>
+            <p>Um homem lê um romance sobre um assassinato, sem saber que ele é a vítima.</p>
+        </div>
+
+        <!-- NÓ 2: POESIA -->
+        <div class="evidence-card" onclick="openEvidence('poesia')">
+            <span class="card-type type-poesia">Gênero: Poesia (Lírico)</span>
+            <div class="card-title">O Corvo</div>
+            <p>A visita noturna que questiona a sanidade e a memória.</p>
+        </div>
+
+        <!-- NÓ 3: ARTE -->
+        <div class="evidence-card" onclick="openEvidence('arte')">
+            <span class="card-type type-arte">Gênero: Artes Visuais</span>
+            <div class="card-title">O Filho do Homem</div>
+            <p>O que está oculto é mais importante do que o visível.</p>
+        </div>
+
+        <!-- NÓ 4: FILME -->
+        <div class="evidence-card" onclick="openEvidence('filme')">
+            <span class="card-type">Gênero: Cinema</span>
+            <div class="card-title">O Sexto Sentido</div>
+            <p>Um garoto com dificuldade de se socializar na escola afirma ver "gente morta"</p>
+        </div>
+
+        <!-- NÓ 5: CRÔNICA -->
+        <div class="evidence-card" onclick="openEvidence('cronica')">
+            <span class="card-type">Gênero: Crônica</span>
+            <div class="card-title">A Chinela Turca</div>
+            <p>Um mistério cotidiano ou um delírio febril?</p>
+        </div>
+
+        <!-- NÓ 6: PEÇA -->
+        <div class="evidence-card" onclick="openEvidence('peca')">
+            <span class="card-type">Gênero: Peça Teatral</span>
+            <div class="card-title">A Ratoeira</div>
+            <p>Presos em uma casa com um assassino entre nós.</p>
+        </div>
+
+        <!-- NÓ 7: ROMANCE -->
+        <div class="evidence-card" onclick="openEvidence('romance')">
+            <span class="card-type">Gênero: Romance</span>
+            <div class="card-title">O Nome da Rosa</div>
+            <p>O labirinto, a biblioteca e o conhecimento proibido.</p>
+        </div>
+
+        <!-- NÓ 8: MÚSICA -->
+        <div class="evidence-card" onclick="openEvidence('musica')">
+            <span class="card-type type-musica">Gênero: Música</span>
+            <div class="card-title">Gnossienne No. 1</div>
+            <p>O som do vazio e da incerteza.</p>
+        </div>
+
+    </div>
+
+    <!-- MODAIS DE CONTEÚDO (Nós Expandidos) -->
+
+    <div id="modal-conto" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>Continuidade dos Parques</h2>
+            <h3>Autor: Julio Cortázar</h3>
+            <p>Neste conto magistral, Cortázar quebra a quarta parede. O leitor dentro do livro se torna o personagem real. É o exemplo perfeito de <strong>Metaficção</strong>.</p>
+            <div class="media-container">
+                <figure>
+                <img src="https://www.fantasticacultural.com.br/img/cover_100/202202261034s-continuidade_dos_parques_julio_cortazar_conto-0.webp" alt="Continuidade dos Parques - Julio Cortázar | Conto Completo">
+                </figure>
+            </div>
+            <p>O mistério aqui não é "quem matou", mas "onde termina a realidade". Essa quebra de barreiras lembra muito o Surrealismo visual.</p>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> Investigue <span class="hyperlink" onclick="switchEvidence('arte')">O Filho do Homem (Artes)</span> para ver como imagens também escondem a realidade.
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-poesia" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>O Corvo (The Raven)</h2>
+            <h3>Autor: Edgar Allan Poe</h3>
+            <p>"Nunca mais". A repetição cria uma espiral de loucura. O narrador tenta decifrar o mistério da ave, mas apenas encontra o reflexo de seus próprios medos.</p>
+            <div class="media-container">
+                <!-- Vídeo em modo compacto simulando áudio -->
+                <p><a class="hyperlink" href="https://www.youtube.com/watch?v=dy8iczK0sE8" target="_blank">Clique para ver o vídeo.</a></p>
+            </div>
+            <p>A atmosfera gótica de Poe influenciou diretamente o suspense no cinema.</p>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> Essa tensão psicológica é a base para <span class="hyperlink" onclick="switchEvidence('filme')">Janela Indiscreta (Cinema)</span>.
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-arte" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>O Filho do Homem</h2>
+            <h3>Artista: René Magritte</h3>
+            <p>Um homem com uma maçã verde flutuando na frente do rosto. O mistério reside no desejo humano de ver o que está oculto.</p>
+            <div class="media-container">
+                <img src="https://miro.medium.com/v2/1*uQpt6tE-x14jacfOx7jdgQ.jpeg" alt="Interpretação artística de uma maçã verde flutuando">
+            </div>
+            <p>Magritte dizia: "Tudo o que vemos esconde outra coisa".</p>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> Esse conceito de "labirinto visual" se aplica ao labirinto literário em <span class="hyperlink" onclick="switchEvidence('romance')">O Nome da Rosa (Romance)</span>.
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-filme" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>O Sexto Sentido</h2>
+            <h3>Diretor: M. Night Shyamalan</h3>
+            <p>JeffriesUm menino perturbado e isolado que afirma poder ver e falar com os mortos, e um psicólogo infantil igualmente transtornado, que busca ajudá-lo.</p>
+            <div class="media-container">
+                <!-- Vídeo em modo compacto simulando áudio -->
+            <p><a class="hyperlink" href="https://www.youtube.com/shorts/INpZ0hKUkDI" target="_blank">Clique para ver o vídeo</a></p>
+            </div>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> A trilha sonora é essencial para o suspense. Ouça <span class="hyperlink" onclick="switchEvidence('musica')">Gnossienne (Música)</span> para entender a construção de atmosfera.
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-cronica" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>A Chinela Turca</h2>
+            <h3>Autor: Machado de Assis</h3>
+            <p>O mistério aqui flerta com o sonho e o delírio. Um bacharel se prepara para um baile, mas é interrompido por um visitante suspeito. O final questiona a realidade dos fatos narrados.</p>
+            <div class="media-container">
+                <img src="https://i.ytimg.com/vi/YxtQgD69N7M/sddefault.jpg" alt="Gravura do Rio de Janeiro antigo por Rugendas">
+            </div>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> A narrativa não confiável nos leva a <span class="hyperlink" onclick="switchEvidence('conto')">Cortázar (Conto)</span>.
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-peca" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>A Ratoeira</h2>
+            <h3>Autora: Agatha Christie</h3>
+            <p>Um grupo de estranhos presos em uma pensão durante uma nevasca. O mistério clássico de "sala fechada".</p>
+            <div class="media-container">
+                <img src="https://ogimg.infoglobo.com.br/in/3323944-8c3-f80/FT1086A/760/cult_mousetrap.jpg" alt="Palco de teatro com iluminação dramática">
+            </div>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> O isolamento dos personagens ecoa a solidão em <span class="hyperlink" onclick="switchEvidence('poesia')">O Corvo (Poesia)</span>.
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-romance" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>O Nome da Rosa</h2>
+            <h3>Autor: Umberto Eco</h3>
+            <p>Guilherme de Baskerville investiga mortes em uma abadia medieval. A biblioteca é um labirinto físico e intelectual.</p>
+            <div class="media-container">
+                <img src="https://i0.wp.com/factotumcultural.com.br/wp-content/uploads/2022/04/o-nome-da-rosa-livro-1.jpg?fit=1054%2C1200&ssl=1&w=640" alt="Capa do livro O Nome da Rosa">
+            </div>
+            <p>Eco utiliza a intertextualidade como chave para o mistério.</p>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> A estrutura labiríntica nos leva de volta ao início: <span class="hyperlink" onclick="switchEvidence('arte')">O Surrealismo (Arte)</span>.
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-musica" class="evidence-detail">
+        <div class="detail-content">
+            <span class="close-btn" onclick="closeEvidence()">×</span>
+            <h2>Gnossienne No. 1</h2>
+            <h3>Compositor: Erik Satie</h3>
+            <p>Uma peça minimalista, sem compasso definido (indeterminada, como o hipertexto). Cria uma sensação de suspensão no tempo.</p>
+            <div class="media-container">
+                <!-- Vídeo em modo compacto simulando áudio -->
+            <p><a class="hyperlink" href="https://youtu.be/MqIuiSwz33Q?si=IIwy7n1_Qeve5iLW" target="_blank">Clique para ver o vídeo</a></p>
+            </div>
+            <div class="connection-line">
+                <strong>Conexão Sugerida:</strong> Essa suspensão temporal é perfeita para acompanhar a leitura de <span class="hyperlink" onclick="switchEvidence('cronica')">Machado de Assis (Crônica)</span>.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openEvidence(id) {
+            // Fecha todos primeiro
+            document.querySelectorAll('.evidence-detail').forEach(el => el.style.display = 'none');
+            // Abre o selecionado
+            const modal = document.getElementById('modal-' + id);
+            if(modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeEvidence() {
+            document.querySelectorAll('.evidence-detail').forEach(el => el.style.display = 'none');
+            // Pausa vídeos ao fechar (para não continuar tocando ao fundo)
+            document.querySelectorAll('iframe').forEach(iframe => {
+                const src = iframe.src;
+                iframe.src = src;
+            });
+        }
+
+        function switchEvidence(id) {
+            closeEvidence();
+            setTimeout(() => {
+                openEvidence(id);
+            }, 100);
+        }
+
+        // Fechar ao clicar fora do conteúdo
+        window.onclick = function(event) {
+            if (event.target.classList.contains('evidence-detail')) {
+                closeEvidence();
+            }
+        }
+    </script>
+</body>
+</html>
